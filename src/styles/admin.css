@@ -21,6 +21,7 @@
 .admin-form-grid { display: grid; gap: 14px; }
 .admin-form-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
 .admin-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.admin-hint { font-weight: 400; color: var(--muted-foreground); font-size: 11px; line-height: 1.5; }
 .admin-row-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .admin-empty { color: var(--muted-foreground); font-size: 14px; padding: 24px 0; }
 .admin-dashboard-panel { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-top: 8px; }
