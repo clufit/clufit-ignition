@@ -4,10 +4,29 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { categories } from "@/lib/clufit-data";
 import {
@@ -30,20 +49,41 @@ type FormValues = {
   body: string;
   category: string;
   image: string;
+  imageAlt: string;
   author: string;
+  authorBio: string;
   readTime: string;
   published: boolean;
 };
 
-const BLANK: FormValues = { slug: "", title: "", deck: "", body: "", category: ARTICLE_CATEGORIES[0] ?? "", image: "", author: "", readTime: "", published: false };
+const BLANK: FormValues = {
+  slug: "",
+  title: "",
+  deck: "",
+  body: "",
+  category: ARTICLE_CATEGORIES[0] ?? "",
+  image: "",
+  imageAlt: "",
+  author: "",
+  authorBio: "",
+  readTime: "",
+  published: false,
+};
 
 function slugify(title: string) {
-  return title.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 function AdminJournal() {
   const queryClient = useQueryClient();
-  const articlesQuery = useQuery({ queryKey: ["admin-articles"], queryFn: () => listAllArticlesAdmin() });
+  const articlesQuery = useQuery({
+    queryKey: ["admin-articles"],
+    queryFn: () => listAllArticlesAdmin(),
+  });
 
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -70,7 +110,9 @@ function AdminJournal() {
       body: article.body,
       category: article.category,
       image: article.image,
+      imageAlt: article.imageAlt ?? "",
       author: article.author,
+      authorBio: article.authorBio ?? "",
       readTime: article.readTime,
       published: Boolean(article.publishedAt),
     });
@@ -106,7 +148,9 @@ function AdminJournal() {
     <div>
       <div className="admin-section-head">
         <h1>Journal</h1>
-        <Button variant="clufit" onClick={openCreate}>Add article</Button>
+        <Button variant="clufit" onClick={openCreate}>
+          Add article
+        </Button>
       </div>
 
       {articlesQuery.isLoading && <p className="admin-empty">Loading…</p>}
@@ -127,12 +171,18 @@ function AdminJournal() {
                 <TableCell>{a.title}</TableCell>
                 <TableCell>{a.category}</TableCell>
                 <TableCell>
-                  <Badge variant={a.publishedAt ? "default" : "secondary"}>{a.publishedAt ? "Published" : "Draft"}</Badge>
+                  <Badge variant={a.publishedAt ? "default" : "secondary"}>
+                    {a.publishedAt ? "Published" : "Draft"}
+                  </Badge>
                 </TableCell>
                 <TableCell>
                   <div className="admin-row-actions">
-                    <Button variant="clufitOutline" size="sm" onClick={() => openEdit(a)}>Edit</Button>
-                    <Button variant="clufitOutline" size="sm" onClick={() => remove(a)}>Delete</Button>
+                    <Button variant="clufitOutline" size="sm" onClick={() => openEdit(a)}>
+                      Edit
+                    </Button>
+                    <Button variant="clufitOutline" size="sm" onClick={() => remove(a)}>
+                      Delete
+                    </Button>
                   </div>
                 </TableCell>
               </TableRow>
@@ -154,7 +204,11 @@ function AdminJournal() {
                   value={values.title}
                   onChange={(e) => {
                     const title = e.target.value;
-                    setValues((v) => ({ ...v, title, slug: slugTouched ? v.slug : slugify(title) }));
+                    setValues((v) => ({
+                      ...v,
+                      title,
+                      slug: slugTouched ? v.slug : slugify(title),
+                    }));
                   }}
                 />
               </label>
@@ -162,51 +216,112 @@ function AdminJournal() {
                 Slug
                 <Input
                   value={values.slug}
-                  onChange={(e) => { setSlugTouched(true); setValues((v) => ({ ...v, slug: e.target.value })); }}
+                  onChange={(e) => {
+                    setSlugTouched(true);
+                    setValues((v) => ({ ...v, slug: e.target.value }));
+                  }}
                 />
               </label>
             </div>
             <label>
               Deck (short teaser)
-              <Textarea rows={2} value={values.deck} onChange={(e) => setValues((v) => ({ ...v, deck: e.target.value }))} />
+              <Textarea
+                rows={2}
+                value={values.deck}
+                onChange={(e) => setValues((v) => ({ ...v, deck: e.target.value }))}
+              />
             </label>
             <label>
               Body
-              <Textarea rows={8} value={values.body} onChange={(e) => setValues((v) => ({ ...v, body: e.target.value }))} />
+              <Textarea
+                rows={8}
+                value={values.body}
+                onChange={(e) => setValues((v) => ({ ...v, body: e.target.value }))}
+              />
+              <small className="admin-hint">
+                Blank line = new paragraph. "## Heading" = section heading. A "[text](url)" or bare
+                "https://" link becomes clickable. A "## FAQ" section with "### Question" lines
+                becomes the FAQ block and its structured data.
+              </small>
             </label>
             <div className="admin-form-row">
               <label>
                 Category
-                <Select value={values.category} onValueChange={(category) => setValues((v) => ({ ...v, category }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select
+                  value={values.category}
+                  onValueChange={(category) => setValues((v) => ({ ...v, category }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
-                    {ARTICLE_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    {ARTICLE_CATEGORIES.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </label>
               <label>
                 Read time
-                <Input placeholder="6 min" value={values.readTime} onChange={(e) => setValues((v) => ({ ...v, readTime: e.target.value }))} />
+                <Input
+                  placeholder="6 min"
+                  value={values.readTime}
+                  onChange={(e) => setValues((v) => ({ ...v, readTime: e.target.value }))}
+                />
               </label>
             </div>
             <div className="admin-form-row">
               <label>
                 Image URL
-                <Input value={values.image} onChange={(e) => setValues((v) => ({ ...v, image: e.target.value }))} />
+                <Input
+                  value={values.image}
+                  onChange={(e) => setValues((v) => ({ ...v, image: e.target.value }))}
+                />
               </label>
               <label>
+                Image alt text (optional — falls back to the title)
+                <Input
+                  value={values.imageAlt}
+                  onChange={(e) => setValues((v) => ({ ...v, imageAlt: e.target.value }))}
+                />
+              </label>
+            </div>
+            <div className="admin-form-row">
+              <label>
                 Author
-                <Input value={values.author} onChange={(e) => setValues((v) => ({ ...v, author: e.target.value }))} />
+                <Input
+                  value={values.author}
+                  onChange={(e) => setValues((v) => ({ ...v, author: e.target.value }))}
+                />
+              </label>
+              <label>
+                Author bio (optional — shown under the article if filled in)
+                <Textarea
+                  rows={2}
+                  value={values.authorBio}
+                  onChange={(e) => setValues((v) => ({ ...v, authorBio: e.target.value }))}
+                />
               </label>
             </div>
             <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Checkbox checked={values.published} onCheckedChange={(c) => setValues((v) => ({ ...v, published: c === true }))} />
+              <Checkbox
+                checked={values.published}
+                onCheckedChange={(c) => setValues((v) => ({ ...v, published: c === true }))}
+              />
               Published
             </label>
-            {error && <p className="admin-error" role="alert">{error}</p>}
+            {error && (
+              <p className="admin-error" role="alert">
+                {error}
+              </p>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="clufit" onClick={submit} disabled={pending}>{pending ? "Saving…" : "Save"}</Button>
+            <Button variant="clufit" onClick={submit} disabled={pending}>
+              {pending ? "Saving…" : "Save"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
