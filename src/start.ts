@@ -38,6 +38,9 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// errorMiddleware must run before sitemapMiddleware (earlier entries wrap later ones via next()),
+// so a DB hiccup building the sitemap gets the same friendly error page as everything else instead
+// of an inconsistent raw/unhandled response.
 export const startInstance = createStart(() => ({
-  requestMiddleware: [sitemapMiddleware, errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, sitemapMiddleware, csrfMiddleware],
 }));
